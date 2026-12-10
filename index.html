@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Woodshed">
+<meta name="theme-color" content="#eceff3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e131a" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Hiragino Sans",sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<title>Woodshed ドラム練習帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+/* Layout: practice-room console. Library rail on the left, the "music stand" (notation) and transport on the right. */
+:root{
+  --bg:#eceff3; --surface:#fbfcfd; --sunk:#e2e6ec; --ink:#141c27; --muted:#5a6577; --line:#cfd5de;
+  --brass:#a8781d; --brass-soft:#f3e6c7; --brass-ink:#6e4d0f;
+  --now:#1f3a5f; --now-ink:#ffffff;
+  --i-tom:#2c7a7b; --i-ride:#a8781d; --i-kick:#3b5bdb; --i-hh:#6b7280; --i-crash:#c2410c;
+  --acc:#c2410c; --good:#2f7d4f;
+  --f-display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e131a; --surface:#161d27; --sunk:#0b1016; --ink:#e6ebf2; --muted:#8d99ab; --line:#283241;
+  --brass:#d6a53f; --brass-soft:#3a2f17; --brass-ink:#f1cf86;
+  --now:#d6a53f; --now-ink:#141c27;
+  --i-tom:#4fb3b4; --i-ride:#d6a53f; --i-kick:#8ea2ff; --i-hh:#9aa3b2; --i-crash:#f08a4b;
+  --acc:#f08a4b; --good:#5cc489; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131a; --surface:#161d27; --sunk:#0b1016; --ink:#e6ebf2; --muted:#8d99ab; --line:#283241;
+  --brass:#d6a53f; --brass-soft:#3a2f17; --brass-ink:#f1cf86;
+  --now:#d6a53f; --now-ink:#141c27;
+  --i-tom:#4fb3b4; --i-ride:#d6a53f; --i-kick:#8ea2ff; --i-hh:#9aa3b2; --i-crash:#f08a4b;
+  --acc:#f08a4b; --good:#5cc489; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand h1{font-family:var(--f-display);font-weight:900;font-size:1.65rem;margin:0;letter-spacing:.01em;line-height:1.1}
+.brand p{margin:0;color:var(--muted);font-size:.82rem}
+.today{display:flex;gap:18px;flex-wrap:wrap}
+.stat{display:grid}
+.stat b{font-family:var(--f-mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.72rem;color:var(--muted);letter-spacing:.06em}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* Library */
+.lib{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-rows:auto auto minmax(0,1fr);max-height:calc(100vh - 120px);position:sticky;top:16px;overflow:hidden}
+@media (max-width:860px){.lib{position:static;max-height:none}.lib .list{max-height:300px}}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:12px 4px;font-weight:700;font-size:.86rem;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brass)}
+.search{padding:10px 12px;border-bottom:1px solid var(--line)}
+.search input{width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px}
+.list{overflow:auto;padding:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px}
+.item:hover{background:var(--sunk)}
+.item[aria-current="true"]{background:var(--brass-soft)}
+.item .nm{font-weight:700;font-size:.9rem;min-width:0}
+.item .en{grid-column:1;font-size:.72rem;color:var(--muted);font-family:var(--f-mono)}
+.item .lv{grid-row:1;grid-column:2;display:flex;gap:3px;align-self:center}
+.item .lv i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.item .lv i.on{background:var(--brass)}
+.item .best{grid-column:2;font-size:.7rem;color:var(--good);font-family:var(--f-mono);text-align:right}
+
+/* Main */
+.main{display:grid;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.exhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;color:var(--brass-ink);font-weight:700;text-transform:uppercase}
+.exhead h2{font-family:var(--f-display);font-weight:900;font-size:1.7rem;margin:2px 0 0;line-height:1.2;text-wrap:balance}
+.exhead .en{font-family:var(--f-mono);color:var(--muted);font-size:.8rem}
+.tip{margin:12px 0 0;max-width:68ch;color:var(--ink)}
+.exstats{display:flex;gap:16px;text-align:right}
+
+/* Notation */
+.stand{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px;position:relative}
+.bar{display:flex;flex-wrap:wrap;border-left:3px solid var(--ink);position:relative}
+.bar::after{content:"";position:absolute;right:0;top:0;bottom:0;border-right:1px solid var(--muted)}
+.barno{position:absolute;left:-2px;top:-9px;font-size:.6rem;font-family:var(--f-mono);color:var(--muted);background:var(--bg);padding:0 3px;transform:translateX(-50%)}
+.beat{flex:1 1 0;min-width:calc(var(--n) * 30px);display:flex;border-right:1px dashed var(--line);padding:2px}
+.beat:last-child{border-right:0}
+.cell{flex:1 1 0;min-width:0;display:grid;grid-template-rows:14px auto 16px;justify-items:center;align-items:center;border-radius:6px;padding:2px 0;transition:background .05s}
+.cell .ac{font-family:var(--f-mono);font-weight:800;color:var(--acc);font-size:.8rem;line-height:1}
+.cell .hits{display:grid;justify-items:center;gap:1px}
+.hit{font-family:var(--f-mono);font-weight:800;font-size:1.15rem;line-height:1.1;display:flex;align-items:baseline;white-space:nowrap}
+.hit .gr{font-size:.6rem;font-weight:700;color:var(--muted);margin-right:1px;align-self:flex-start}
+.hit .bz{font-size:.6rem;color:var(--muted);margin-left:1px}
+.hit .ab{font-size:.55rem;font-weight:700;margin-left:2px;letter-spacing:.02em}
+.hit.ghost{color:var(--muted);font-weight:500}
+.hit.ghost .hd::before{content:"("}.hit.ghost .hd::after{content:")"}
+.hit.tom{color:var(--i-tom)}.hit.ride{color:var(--i-ride)}.hit.kick{color:var(--i-kick)}.hit.hh{color:var(--i-hh)}.hit.crash{color:var(--i-crash)}
+.cell .rest{color:var(--line);font-family:var(--f-mono);font-size:1.1rem}
+.cell .cnt{font-family:var(--f-mono);font-size:.62rem;color:var(--muted)}
+.cell .cnt.down{color:var(--ink);font-weight:800}
+.cell.now{background:var(--now)}
+.cell.now .hit,.cell.now .ac,.cell.now .cnt,.cell.now .rest,.cell.now .gr,.cell.now .bz{color:var(--now-ink)}
+.layer-note{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.layer-note b{color:var(--i-ride);font-family:var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.74rem;color:var(--muted);margin-top:10px}
+.legend code{font-family:var(--f-mono);font-weight:800;color:var(--ink)}
+.countin{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);font-family:var(--f-mono);font-weight:800;font-size:4rem;color:var(--brass);border-radius:8px}
+
+/* Transport */
+.transport{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:560px){.transport{grid-template-columns:minmax(0,1fr)}}
+.playrow{display:flex;align-items:center;gap:16px}
+.play{width:76px;height:76px;border-radius:50%;border:0;background:var(--brass);color:var(--now-ink);display:grid;place-items:center;box-shadow:0 2px 0 color-mix(in srgb,var(--brass) 60%,#000)}
+:root .play{color:#141c27}
+.play:active{transform:translateY(1px)}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--sunk);border:1px solid var(--line)}
+.dots i.on{background:var(--brass);border-color:var(--brass)}
+.dots i.on.one{background:var(--acc);border-color:var(--acc)}
+.dots.muted i.on{background:transparent;border-color:var(--brass)}
+.tempo{display:grid;gap:8px}
+.bpmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bpm{font-family:var(--f-mono);font-weight:800;font-size:3rem;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
+.bpm small{font-size:.8rem;color:var(--muted);font-weight:700;margin-left:4px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:700;font-family:var(--f-mono)}
+.btn:hover{background:var(--sunk)}
+input[type=range]{width:100%;accent-color:var(--brass)}
+.status{font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.opt{display:grid;gap:6px;align-content:start}
+.opt > label,.opt > .lbl{font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.opt select,.opt input[type=number]{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:.88rem}
+.chk input[type=checkbox]{accent-color:var(--brass);width:16px;height:16px}
+.tabs button{font-size:.78rem;white-space:nowrap;padding-inline:2px}
+.trainer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trainer label{font-size:.68rem;color:var(--muted);display:grid;gap:2px}
+.trainer input{font-family:var(--f-mono)}
+.kbd{font-size:.74rem;color:var(--muted);margin-top:14px}
+kbd{font-family:var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.7rem;background:var(--surface)}
+
+.logs h3{font-family:var(--f-display);font-size:1.05rem;margin:0 0 8px}
+.loglist{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.loglist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:.86rem}
+.loglist li:first-child{border-top:0}
+.loglist .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loglist .v{font-family:var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:.86rem}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+
+<style>
+/* ---- v3 additions ---- */
+[hidden]{display:none!important}
+.nav{display:flex;gap:4px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto}
+.nav a{padding:8px 14px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:.88rem;white-space:nowrap}
+.nav a:hover{background:var(--sunk);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+.menubar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.menubar .mb-step{font-family:var(--f-mono);font-weight:800;color:var(--brass)}
+.menubar .mb-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menubar .mb-rem{font-family:var(--f-mono);font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.menubar .row{display:flex;gap:6px}
+.menubar .btn{background:transparent;color:var(--surface);border-color:color-mix(in srgb,var(--surface) 35%,transparent)}
+.menubar .btn.pri{background:var(--brass);border-color:var(--brass);color:#141c27}
+.menubar .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--brass);transition:width .9s linear}
+@media (max-width:620px){.menubar{grid-template-columns:auto minmax(0,1fr) auto}.menubar .row{grid-column:1/-1}}
+.btn.sm{padding:3px 9px;font-size:.78rem}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.pri{background:var(--brass);border-color:var(--brass);color:#141c27}
+.btn.pri:hover{filter:brightness(1.06);background:var(--brass)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.linkbtn{background:none;border:0;padding:0;font-weight:700;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.linkbtn:hover{text-decoration-color:var(--brass)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.exstats{align-items:flex-end}
+.sparkempty{font-size:.68rem;color:var(--muted)}
+.exactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.rate{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--brass-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rate b{margin-right:auto}
+.rate [data-r][aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:.88rem;z-index:50;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.sec-h{font-family:var(--f-display);font-weight:900;font-size:1.25rem;margin:0}
+.lead{color:var(--muted);margin:4px 0 0;max-width:70ch}
+
+/* menu view */
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 14px;font-weight:700;font-size:.85rem;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.mcontrols{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.mcontrols .lbl{font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-right:6px}
+.mlist{list-style:none;margin:16px 0 0;padding:0;display:grid}
+.mlist li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.mlist li:first-child{border-top:0}
+.mi-n{font-family:var(--f-mono);font-weight:800;color:var(--muted);text-align:center}
+.mi-b{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;min-width:0}
+.mi-b b{font-size:.95rem}
+.mi-s{font-size:.76rem;color:var(--muted);font-family:var(--f-mono);width:100%}
+.mi-t{display:flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:.85rem}
+.mi-t span{min-width:3.2em;text-align:center}
+.chip{font-size:.66rem;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:var(--sunk);color:var(--muted)}
+.mlist li.done{opacity:.55}.mlist li.done .mi-n{color:var(--good)}
+.mlist li.cur{background:var(--brass-soft);border-radius:8px}
+.mfoot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.mfoot .btn.pri{font-size:1rem;padding:10px 20px;font-family:var(--f-body)}
+.tpl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.tpl li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88rem}
+.tplsave{display:flex;gap:6px;margin-top:10px}
+.tplsave input{flex:1;min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.howto{font-size:.82rem;color:var(--muted);margin:0;padding-left:1.2em;display:grid;gap:4px}
+
+/* session view */
+.sstatus{border-radius:12px;padding:18px 20px;background:var(--sunk);display:grid;gap:4px;transition:background .2s}
+.sstatus .big{font-family:var(--f-display);font-weight:900;font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.15}
+.sstatus .sub{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.sstatus.band{background:color-mix(in srgb,var(--i-tom) 16%,var(--surface))}
+.sstatus.you{background:color-mix(in srgb,var(--acc) 22%,var(--surface))}
+.sstatus.you .big{color:var(--acc)}
+.sstatus.count .big{color:var(--brass);font-family:var(--f-mono)}
+.sstatus.warn{box-shadow:inset 0 0 0 3px var(--acc)}
+@media (prefers-reduced-motion:reduce){.sstatus{transition:none}}
+.stop{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.sgrid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px;margin-top:16px}
+@media (max-width:620px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fbar{border:1px solid var(--line);border-radius:8px;padding:6px 8px 8px;background:var(--surface);min-height:58px;display:grid;align-content:start;gap:2px;position:relative}
+.fbar .fno{font-family:var(--f-mono);font-size:.62rem;color:var(--muted)}
+.fbar .flab{font-family:var(--f-display);font-size:.72rem;color:var(--brass-ink);font-weight:900}
+.fbar .fch{font-family:var(--f-mono);font-weight:800;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.fbar .fch i{display:inline-block;width:.6em}
+.fbar.band{background:color-mix(in srgb,var(--i-tom) 10%,var(--surface))}
+.fbar.you{background:color-mix(in srgb,var(--acc) 14%,var(--surface));border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.fbar.now{outline:3px solid var(--brass);outline-offset:-1px}
+.slegend{display:flex;gap:14px;font-size:.75rem;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.slegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.vol{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 8px;align-items:center;font-size:.82rem}
+
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-family:var(--f-mono);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.tile span{font-size:.74rem;color:var(--muted)}
+.chart svg{width:100%;height:auto;display:block}
+.tablewrap{overflow-x:auto}
+table.st{width:100%;border-collapse:collapse;font-size:.86rem;min-width:560px}
+table.st th{text-align:left;font-size:.7rem;color:var(--muted);letter-spacing:.06em;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.st td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.st .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+table.st th.num{text-align:right}
+.samples{display:grid;gap:6px;margin-top:10px}
+.samp{display:grid;grid-template-columns:8em minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:.86rem}
+.samp-s{color:var(--muted);font-family:var(--f-mono);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.samp-s.on{color:var(--good)}
+textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+.bk textarea{font-family:var(--f-mono);font-size:.72rem;height:70px}
+
+/* editor */
+.egrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.egrid{grid-template-columns:minmax(0,1fr)}}
+.elist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.elist li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:8px}
+.elist li.cur{background:var(--brass-soft)}
+.eform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.eform .full{grid-column:1/-1}
+@media (max-width:620px){.eform{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.eform label{display:grid;gap:4px;font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.eform input[type=text],.eform input[type=number],.eform select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:400;letter-spacing:0;color:var(--ink);font-size:.9rem}
+#edPat{font-family:var(--f-mono);font-size:.95rem;min-height:96px;letter-spacing:0;color:var(--ink);font-weight:500}
+.pal{display:flex;flex-wrap:wrap;gap:4px}
+.pal button{font-family:var(--f-mono);font-weight:700;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 8px;font-size:.8rem}
+.emsg{font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+.emsg.err{color:var(--acc)}
+.syntax{font-size:.8rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+.syntax dt{font-family:var(--f-mono);font-weight:800}
+.syntax dd{margin:0;color:var(--muted)}
+.cell .hit.rim{color:var(--muted)}
+.viewbar{display:flex;justify-content:flex-end;margin-top:14px}
+.viewbar + .stand{margin-top:8px}
+.seg button{font-size:.8rem}
+.card{min-width:0}
+.stand.staffmode{display:block;background:var(--surface);padding:8px 4px;min-width:0;max-width:100%;overflow-x:auto}
+.staffsvg svg{display:block;max-width:none}
+.staffsvg [fill]:not([fill="none"]){fill:var(--ink)}
+.staffsvg [stroke]:not([stroke="none"]){stroke:var(--ink)}
+.staffsvg text{fill:var(--ink)}
+.staffsvg .vf-stavenote.now [fill]:not([fill="none"]),.staffsvg .vf-stavenote.now text{fill:var(--acc)}
+.staffsvg .vf-stavenote.now [stroke]:not([stroke="none"]){stroke:var(--acc)}
+
+/* ---- v4: base polish, progress, iPhone layout ---- */
+button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ni{display:none;width:22px;height:22px}
+.pickbtn,.libhead{display:none}
+.optbox>summary{cursor:pointer;font-weight:700;font-size:.86rem;padding:14px 0 6px;list-style:none;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.optbox>summary::-webkit-details-marker{display:none}
+.optbox>summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.optbox[open]>summary::before{transform:rotate(45deg)}
+#pOpts{margin-top:18px;border-top:1px solid var(--line)}
+#pOpts .opts{border-top:0;margin-top:6px;padding-top:4px}
+.play{position:relative}
+.play.busy svg{opacity:.25}
+.play.busy::after{content:"";position:absolute;inset:30%;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:wsSpin .8s linear infinite}
+@keyframes wsSpin{to{transform:rotate(360deg)}}
+.loadpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:80;background:var(--ink);color:var(--surface);border-radius:99px;padding:8px 14px;display:flex;gap:10px;align-items:center;font-size:.8rem;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap}
+.lbar{width:90px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--surface) 25%,transparent);overflow:hidden}
+.lbar i{display:block;height:100%;width:0;background:var(--brass);transition:width .2s}
+.staffwait{display:grid;gap:16px;padding:14px 10px;color:var(--muted);font-size:.8rem}
+.staffwait i{display:block;height:33px;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 8px);animation:wsPulse 1.2s ease-in-out infinite}
+@keyframes wsPulse{50%{opacity:.35}}
+.busyline{height:3px;border-radius:2px;overflow:hidden;background:var(--sunk);width:100%}
+.busyline i{display:block;height:100%;width:35%;background:var(--brass);animation:wsSlide 1.2s ease-in-out infinite}
+@keyframes wsSlide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.play.busy::after,.staffwait i,.busyline i{animation:none}}
+
+@media (max-width:700px){
+  :root{--tabh:60px}
+  body{font-size:15px;padding-block:10px calc(var(--tabh) + 120px + env(safe-area-inset-bottom,0px))}
+  input,select,textarea{font-size:16px!important}
+  .wrap{gap:12px}
+  header.top{align-items:center;flex-wrap:nowrap}
+  .brand{gap:8px}.brand svg{width:32px;height:32px}
+  .brand h1{font-size:1.25rem}.brand p{display:none}
+  .today{gap:12px}.today .stat b{font-size:.92rem}.today .stat span{font-size:.6rem;letter-spacing:.02em}
+  .today .stat:nth-child(3){display:none}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;border-radius:0;border:0;border-top:1px solid var(--line);padding:2px max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:visible}
+  .nav a{display:grid;justify-items:center;align-content:center;gap:3px;height:calc(var(--tabh) - 4px);padding:0 2px;font-size:.6rem;border-radius:10px;color:var(--muted);white-space:nowrap}
+  .nav a .ni{display:block}
+  .nav a[aria-current="page"]{background:none;color:var(--brass-ink)}
+  .menubar{top:calc(6px + env(safe-area-inset-top,0px));grid-template-columns:auto minmax(0,1fr) auto}
+  .card{padding:14px}
+  .layout{display:block}
+  .lib{position:fixed;inset:0;z-index:70;max-height:none;border-radius:0;border:0;display:none;grid-template-rows:auto auto auto minmax(0,1fr);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .lib.open{display:grid}
+  .lib .list{max-height:none}
+  .libhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:1rem}
+  .item{padding:13px 10px}
+  .pickbtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;margin-bottom:12px;color:var(--ink)}
+  .pickbtn .pk-l{font-size:.7rem;color:var(--muted);font-weight:700;white-space:nowrap}
+  .pickbtn b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exhead{flex-direction:column;gap:8px}
+  .exhead h2{font-size:1.3rem}
+  .exstats{text-align:left;gap:16px;flex-wrap:wrap}
+  .tip{font-size:.88rem;margin-top:8px}
+  .legend{font-size:.66rem}
+  .kbd{display:none}
+  .btn{min-height:40px;min-width:40px}
+  .btn.sm{min-height:34px;min-width:0}
+  .opts{grid-template-columns:minmax(0,1fr);gap:16px}
+  /* transport dock above the tab bar */
+  .transport,.stop{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:35;margin:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+  .transport .playrow{display:contents}
+  .transport .play,.stop .play{grid-row:1/3;width:60px;height:60px}
+  .transport .playrow>div{grid-column:2;grid-row:2;display:flex!important;align-items:center;gap:10px}
+  .transport .tempo{grid-column:2;grid-row:1}
+  .dots{gap:6px}.dots i{width:10px;height:10px}
+  .transport .status{font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .row>.status{min-width:0;flex:1 1 12em}
+  .bpmrow{flex-wrap:nowrap;gap:6px;justify-content:space-between}
+  .bpm{font-size:2rem;min-width:2.6ch}
+  .bpm small{font-size:.6rem}
+  .transport input[type=range],.stop input[type=range]{display:none}
+  #m5,#p5{display:none}
+  .stop .dots{grid-column:2;grid-row:2}
+  .stop .bpmrow{grid-column:2;grid-row:1}
+  .rate{position:fixed;left:10px;right:10px;bottom:calc(var(--tabh) + 92px + env(safe-area-inset-bottom,0px));z-index:36;margin:0;box-shadow:0 8px 28px rgba(0,0,0,.22);border:1px solid var(--line)}
+  .rate b{width:100%}
+  .toast{bottom:calc(var(--tabh) + 100px + env(safe-area-inset-bottom,0px))}
+  .sstatus{padding:14px 16px}
+  .sgrid{gap:4px}
+  .fbar{min-height:48px;padding:4px 6px 6px}
+  .fbar .fch{font-size:.82rem}
+  .mlist li{grid-template-columns:1.6rem minmax(0,1fr);}
+  .mi-t{grid-column:2}
+  .mfoot .btn.pri{width:100%}
+  .tiles{gap:8px}
+  .samp{grid-template-columns:minmax(0,1fr) auto auto}
+  .samp .samp-s{grid-column:1;grid-row:2}
+}
+
+/* ---- tempo ruler ---- */
+.tempo{position:relative}
+.bpm{background:none;border:0;padding:0;color:inherit;display:flex;align-items:baseline;gap:4px;cursor:pointer;font-family:var(--f-mono);font-weight:800;font-size:3rem;line-height:1}
+.bpm em{font-family:var(--f-body);font-style:italic;font-weight:500;font-size:.8rem;color:var(--muted);margin-left:4px;letter-spacing:.02em}
+#bpmIn{width:4.2ch;font-family:var(--f-mono);font-weight:800;font-size:2rem;padding:2px 6px;border:2px solid var(--brass);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ruler{position:relative;overflow-x:auto;overflow-y:hidden;height:50px;border-radius:10px;background:var(--sunk);scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;touch-action:pan-x;outline-offset:2px;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent)}
+.ruler::-webkit-scrollbar{display:none}
+.rtrack{position:relative;display:inline-block;padding:0 50%;height:100%;vertical-align:top}
+.rtrack svg{display:block;height:100%}
+.rtrack svg .tk{stroke:var(--muted)}
+.rtrack svg .tk.m{stroke:var(--ink)}
+.rtrack svg text{fill:var(--muted);font-family:var(--f-mono);font-size:10px}
+.rneedle{position:absolute;left:50%;bottom:0;height:50px;width:2px;margin-left:-1px;background:var(--acc);border-radius:1px;pointer-events:none}
+.rneedle::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--acc)}
+.rmark{position:absolute;bottom:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;pointer-events:none}
+.rmark.clean{background:var(--good);bottom:3px}
+.rmark.target{background:var(--brass);bottom:3px;border-radius:2px;transform:rotate(45deg)}
+.rlegend{display:flex;gap:12px;font-size:.66rem;color:var(--muted)}
+.rlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+@media (max-width:700px){
+  .transport{grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto auto;row-gap:6px!important}
+  .transport .play{grid-row:1/3!important}
+  .transport .tempo{grid-column:2;grid-row:1/3;display:grid;gap:6px}
+  .transport .playrow>div{grid-column:1/-1!important;grid-row:3!important}
+  .ruler{height:40px}.rneedle{height:40px}
+  .bpm{font-size:1.9rem}.bpm em{font-size:.7rem}
+  .bpmrow .btn{min-width:36px;min-height:34px;padding:4px 8px}
+  .bpmrow{gap:4px}
+  body{padding-bottom:calc(var(--tabh) + 160px + env(safe-area-inset-bottom,0px))}
+  .rate{bottom:calc(var(--tabh) + 140px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---- drills: variant bar ---- */
+.varbar{margin-top:14px;padding:12px;border-radius:12px;background:var(--brass-soft);display:grid;gap:10px}
+.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.vrow .btn{font-size:1.3rem;min-width:46px;min-height:46px;padding:0}
+.vinfo{display:grid;justify-items:center;text-align:center;min-width:0}
+.vinfo b{font-family:var(--f-mono);font-size:1.35rem;letter-spacing:.06em;overflow-wrap:anywhere}
+.vinfo span{font-size:.72rem;color:var(--muted)}
+.vchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.vchip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 9px;font-family:var(--f-mono);font-size:.78rem;font-weight:700;color:var(--ink)}
+.vchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.vrow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:700px){ .tabs button{font-size:.68rem} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="16" rx="18" ry="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><path d="M4 16v14c0 3.3 8 6 18 6s18-2.7 18-6V16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M9 20l4 13M17 22l2 13M27 22l-2 13M35 20l-4 13" stroke="var(--brass)" stroke-width="1.6"/><path d="M30 3l-8 12M38 6l-14 10" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><h1>Woodshed</h1><p>ルーディメンツ・基礎練・ジャズのための練習帳</p></div>
+    </div>
+    <div class="today">
+      <div class="stat"><b id="sTodayT">0:00</b><span>今日の練習</span></div>
+      <div class="stat"><b id="sStreak">0日</b><span>連続日数</span></div>
+      <div class="stat"><b id="sSession">0:00</b><span>このセッション</span></div>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="画面">
+    <a href="#practice" data-route="practice"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>練習</span></a>
+    <a href="#menu" data-route="menu"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="19" cy="18" r="2" fill="currentColor"/></svg><span>今日のメニュー</span></a>
+    <a href="#session" data-route="session"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg><span>セッション</span></a>
+    <a href="#stats" data-route="stats"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M10 19V6M15 19v-5M20 19V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>記録・設定</span></a>
+    <a href="#editor" data-route="editor"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>エディタ</span></a>
+  </nav>
+
+  <div class="menubar" id="menuBar" hidden>
+    <span class="mb-step" id="mbStep">1/6</span>
+    <span class="mb-name" id="mbName"></span>
+    <span class="mb-rem" id="mbRemain">0:00</span>
+    <span class="row"><button class="btn sm pri" id="mbNext">スキップ</button><button class="btn sm" id="mbEnd">終了</button></span>
+    <span class="prog" id="mbProg"></span>
+  </div>
+
+  <!-- ============ Practice ============ -->
+  <section id="view-practice">
+  <div class="layout">
+    <aside class="lib" id="lib" aria-label="練習一覧">
+      <div class="libhead"><b>練習を選ぶ</b><button class="btn sm" id="libClose">閉じる</button></div>
+      <div class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-cat="rud" aria-selected="true">ルーディメンツ</button>
+        <button role="tab" data-cat="basic" aria-selected="false">基礎練</button>
+        <button role="tab" data-cat="drill" aria-selected="false">ドリル</button>
+        <button role="tab" data-cat="jazz" aria-selected="false">ジャズ</button>
+        <button role="tab" data-cat="my" aria-selected="false">マイ</button>
+      </div>
+      <div class="search"><input id="q" type="search" placeholder="名前で絞り込み（例: フラム, paradiddle）" aria-label="練習を検索"></div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <div class="main" id="pmain">
+      <button class="pickbtn" id="pickBtn" aria-haspopup="dialog"><span class="pk-l">練習を選ぶ</span><b id="pickName"></b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <section class="card">
+        <div class="exhead">
+          <div>
+            <div class="eyebrow" id="exCat">Rudiment</div>
+            <h2 id="exName"></h2>
+            <div class="en" id="exEn"></div>
+          </div>
+          <div class="exstats">
+            <div id="exSpark"></div>
+            <div class="stat"><b id="exClean">–</b><span>◯ 最高BPM</span></div>
+            <div class="stat"><b id="exBest">–</b><span>到達BPM</span></div>
+            <div class="stat"><b id="exTime">0:00</b><span>累計</span></div>
+          </div>
+        </div>
+        <p class="tip" id="exTip"></p>
+        <div class="varbar" id="varBar" hidden>
+          <div class="vrow">
+            <button class="btn" id="vPrev" aria-label="前のパターン">‹</button>
+            <div class="vinfo"><b id="vLabel"></b><span id="vCount"></span></div>
+            <button class="btn" id="vNext" aria-label="次のパターン">›</button>
+          </div>
+          <div class="vchips" id="vChips" aria-label="パターン一覧"></div>
+          <div class="vrow2"><button class="btn sm" id="vRand">ランダム</button>
+            <label class="chk" for="vAuto" style="font-size:.8rem">自動で次のパターンへ <select id="vAuto" style="width:auto;padding:3px 6px"><option value="0">しない</option><option value="1">毎周</option><option value="2">2周ごと</option><option value="4" selected>4周ごと</option><option value="8">8周ごと</option></select></label></div>
+        </div>
+        <div class="viewbar"><span class="seg" id="viewSeg" aria-label="表示"><button data-v="staff">楽譜</button><button data-v="grid">手順表</button></span></div>
+        <div class="stand" id="stand"></div>
+        <div class="exactions">
+          <label class="chk" for="mirror"><input type="checkbox" id="mirror">左右反転（左手リード）</label>
+          <button class="btn sm" id="addToMenu">＋ 今日のメニューに追加</button>
+        </div>
+        <div class="legend">
+          <span><code>R</code>/<code>L</code> 右手/左手</span><span><code>K</code> キック</span><span><code>H</code> ハイハット(足)</span>
+          <span><code>&gt;</code> アクセント</span><span><code>(R)</code> ゴースト</span><span><sup>l</sup><code>R</code> フラム</span><span><sup>ll</sup><code>R</code> ドラッグ</span><span><code>R</code><sup>z</sup> バズ</span>
+          <span>T1/T2/FT タム · Rd ライド · Bl ベル · HH ハイハット · Cr クラッシュ · xs クロススティック</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="transport">
+          <div class="playrow">
+            <button class="play" id="play" aria-label="再生"><svg id="playIcon" width="30" height="30" viewBox="0 0 30 30"><path d="M9 5l17 10-17 10z" fill="currentColor"/></svg></button>
+            <div style="display:grid;gap:8px">
+              <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+              <div class="status" id="status">停止中</div>
+            </div>
+          </div>
+          <div class="tempo">
+            <div class="bpmrow">
+              <button class="btn" id="m5" aria-label="5下げる">−5</button>
+              <button class="btn" id="m1" aria-label="1下げる">−1</button>
+              <button class="bpm" id="bpmBtn" aria-label="テンポを数字で入力"><span id="bpmV">80</span><small>BPM</small><em id="tempoName">Andante</em></button>
+              <input id="bpmIn" type="number" inputmode="numeric" min="30" max="320" aria-label="テンポを入力" hidden>
+              <button class="btn" id="p1" aria-label="1上げる">+1</button>
+              <button class="btn" id="p5" aria-label="5上げる">+5</button>
+              <button class="btn" id="tap">TAP</button>
+            </div>
+            <div class="ruler" id="ruler" role="slider" aria-label="テンポ" aria-valuemin="30" aria-valuemax="320" aria-valuenow="80" tabindex="0">
+              <div class="rtrack" id="rtrack"><svg id="rsvg" aria-hidden="true"></svg><i class="rmark clean" id="rmClean" hidden></i><i class="rmark target" id="rmTarget" hidden></i></div>
+            </div>
+            <div class="rneedle" aria-hidden="true"></div>
+            <input type="range" id="bpm" min="30" max="320" value="80" aria-hidden="true" tabindex="-1" hidden>
+          </div>
+        </div>
+        <div class="rate" id="rate" hidden>
+          <b id="rateQ">出来はどうでしたか？</b>
+          <button class="btn" data-r="2">◯ きれいに叩けた</button>
+          <button class="btn" data-r="1">△ 少し崩れた</button>
+          <button class="btn" data-r="0">✕ まだ難しい</button>
+          <button class="btn pri" id="rateNext" hidden>次の練習へ ▶</button>
+          <button class="btn ghost sm" id="rateClose" aria-label="閉じる">×</button>
+        </div>
+
+        <details class="optbox" id="pOpts"><summary>設定（クリック・間引き・音量・スピードトレーナー）</summary>
+        <div class="opts">
+          <div class="opt">
+            <label for="click">クリック</label>
+            <select id="click">
+              <option value="all">全拍（1拍目強調）</option>
+              <option value="24">2・4拍（ジャズ）</option>
+              <option value="one">1拍目のみ</option>
+              <option value="off8">裏拍だけ</option>
+              <option value="sub">全拍＋細分</option>
+              <option value="off">オフ</option>
+            </select>
+            <div class="chk"><input type="checkbox" id="countin" checked><label for="countin">1小節カウントイン</label></div>
+          </div>
+          <div class="opt">
+            <label for="gap">クリック間引き（タイム感トレーニング）</label>
+            <select id="gap">
+              <option value="0-0">間引きなし</option>
+              <option value="1-1">1小節鳴らす / 1小節無音</option>
+              <option value="2-2">2小節 / 2小節</option>
+              <option value="3-1">3小節 / 1小節</option>
+              <option value="4-4">4小節 / 4小節（トレード）</option>
+              <option value="rand">ランダムに無音</option>
+            </select>
+            <div class="chk"><input type="checkbox" id="sound" checked><label for="sound">お手本の音を鳴らす</label></div>
+          </div>
+          <div class="opt">
+            <label for="ost">足のオスティナート（足を重ねる）</label>
+            <select id="ost">
+              <option value="none">なし</option>
+              <option value="k4">キック4分</option>
+              <option value="k13h24">キック1・3拍＋ハイハット2・4拍</option>
+              <option value="h24">ハイハット（足）2・4拍</option>
+              <option value="hup">ハイハット（足）裏拍</option>
+            </select>
+          </div>
+          <div class="opt">
+            <span class="lbl">音量</span>
+            <label class="chk" for="vClick" style="font-size:.8rem;display:grid;grid-template-columns:5em 1fr">クリック<input type="range" id="vClick" min="0" max="100" value="70"></label>
+            <label class="chk" for="vKit" style="font-size:.8rem;display:grid;grid-template-columns:5em 1fr">お手本<input type="range" id="vKit" min="0" max="100" value="60"></label>
+          </div>
+          <div class="opt">
+            <div class="chk"><input type="checkbox" id="stOn"><label for="stOn" style="font-weight:700">スピードトレーナー</label></div>
+            <div class="trainer">
+              <label>目標BPM<input type="number" id="stTarget" min="30" max="320" value="120"></label>
+              <label>増加量<input type="number" id="stInc" min="1" max="20" value="4"></label>
+              <label>何周ごと<input type="number" id="stEvery" min="1" max="32" value="4"></label>
+            </div>
+          </div>
+        </div>
+        </details>
+        <div class="kbd"><kbd>Space</kbd> 再生/停止　<kbd>←</kbd><kbd>→</kbd> ±1 BPM　<kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> ±5　<kbd>T</kbd> タップ</div>
+      </section>
+    </div>
+  </div>
+  </section>
+
+  <!-- ============ Menu ============ -->
+  <section id="view-menu" hidden>
+    <div class="mgrid">
+      <section class="card">
+        <h2 class="sec-h">今日のメニュー</h2>
+        <p class="lead">時間とフォーカスを選ぶと、ウォームアップから仕上げまでの流れを自動で組みます。テンポは各練習の「◯ 最高BPM」の約9割から始まり、最近やっていない練習や△✕の練習が優先されます。</p>
+        <div class="mcontrols">
+          <span><span class="lbl">時間</span><span class="seg" id="menuLen"><button data-v="15">15分</button><button data-v="30">30分</button><button data-v="60">60分</button></span></span>
+          <span><span class="lbl">フォーカス</span><span class="seg" id="menuFocus"><button data-v="balance">バランス</button><button data-v="hands">手の基礎</button><button data-v="jazz">ジャズ</button></span></span>
+          <button class="btn sm" id="menuRegen">↻ 作り直す</button>
+        </div>
+        <ol class="mlist" id="menuList"></ol>
+        <div class="mfoot">
+          <span class="status" id="menuTotal"></span>
+          <button class="btn pri" id="menuStart">メニューを開始</button>
+        </div>
+      </section>
+      <aside class="card">
+        <h3 class="sec-h" style="font-size:1.05rem">使い方</h3>
+        <ol class="howto">
+          <li>「メニューを開始」で1つ目の練習が始まります。</li>
+          <li>時間になると合図が3回鳴って止まります。出来を◯△✕で記録して次へ。</li>
+          <li>練習画面の「＋ 今日のメニューに追加」で好きな練習を足せます。</li>
+        </ol>
+        <h3 class="sec-h" style="font-size:1.05rem;margin-top:18px">保存したメニュー</h3>
+        <div class="tplsave"><input id="tplName" type="text" placeholder="例: レッスン前の15分" aria-label="メニューの名前"><button class="btn sm" id="tplSave">今のメニューを保存</button></div>
+        <ul class="tpl" id="tplList"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ Session ============ -->
+  <section id="view-session" hidden>
+    <section class="card">
+      <h2 class="sec-h">ジャズセッション</h2>
+      <p class="lead">ウッドベースとピアノがコード進行に合わせて毎回違うフレーズを弾きます。ピアノのソロに伴奏をつけ、自分の番になったらドラムソロ。バンドは止まるので、タイムを保つのはあなたです。</p>
+      <button class="pickbtn" id="sPickBtn" style="margin-top:14px"><span class="pk-l">曲</span><b id="sPickName"></b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="sstatus" id="sStatus" style="margin-top:12px">
+        <div class="big" id="sBig">停止中</div>
+        <div class="sub" id="sSub">▶ で2小節のカウントの後に始まります</div>
+      </div>
+      <div class="stop">
+        <button class="play" id="sPlay" aria-label="再生"><svg id="sPlayIcon" width="30" height="30" viewBox="0 0 30 30"><path d="M9 5l17 10-17 10z" fill="currentColor"/></svg></button>
+        <div class="dots" id="sDots"><i></i><i></i><i></i><i></i></div>
+        <div class="bpmrow">
+          <button class="btn" id="sm5" aria-label="5下げる">−5</button>
+          <div class="bpm"><span id="sBpmV">160</span><small>BPM</small></div>
+          <button class="btn" id="sp5" aria-label="5上げる">+5</button>
+        </div>
+        <input type="range" id="sBpm" min="60" max="320" value="160" aria-label="テンポ" style="flex:1;min-width:160px">
+      </div>
+      <div class="sgrid" id="sGrid"></div>
+      <div class="slegend"><span style="--c:color-mix(in srgb,var(--i-tom) 30%,var(--surface))">バンド（あなたは伴奏）</span><span style="--c:color-mix(in srgb,var(--acc) 40%,var(--surface))">あなたのソロ</span><span id="sFormInfo"></span></div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <details class="optbox" id="sOpts"><summary>曲・進め方・バンドの設定</summary>
+      <div class="opts" style="margin-top:0;padding-top:0;border-top:0">
+        <div class="opt">
+          <label for="sForm">曲（コード進行）</label>
+          <select id="sForm"></select>
+          <label for="sKey" style="margin-top:6px">キー（移調）</label>
+          <select id="sKey"></select>
+          <label for="sMode" style="margin-top:6px">進め方</label>
+          <select id="sMode">
+            <option value="trade4">4バース（4小節ずつ交代）</option>
+            <option value="trade8">8バース（8小節ずつ交代）</option>
+            <option value="trade12">コーラスごとに交代</option>
+            <option value="comp">ずっと伴奏（ピアノのソロにコンピング）</option>
+            <option value="listen">お手本ドラム付きで一緒に演奏</option>
+          </select>
+        </div>
+        <div class="opt">
+          <span class="lbl">バンドの設定</span>
+          <div class="chk"><input type="checkbox" id="sHead" checked><label for="sHead">テーマを演奏（♪ メロディ付きの曲）</label></div>
+          <label class="chk" for="sChoruses" style="font-size:.82rem">テーマの間のコーラス数
+            <select id="sChoruses" style="width:auto;padding:3px 6px"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="0">ずっと</option></select></label>
+          <div class="chk"><input type="checkbox" id="sFirst" checked><label for="sFirst">最初の1コーラスはバンドだけ</label></div>
+          <div class="chk"><input type="checkbox" id="sPianoSolo" checked><label for="sPianoSolo">ピアノがソロを弾く</label></div>
+          <div class="chk"><input type="checkbox" id="sDrums"><label for="sDrums">バンドの小節もお手本ドラムが叩く</label></div>
+          <div class="chk"><input type="checkbox" id="sBassSolo"><label for="sBassSolo">ソロ中もベースを鳴らす</label></div>
+        </div>
+        <div class="opt">
+          <label for="sGuide">ソロ中のガイドクリック</label>
+          <select id="sGuide"><option value="none">なし（本番と同じ）</option><option value="24">2・4拍</option><option value="all">全拍</option></select>
+          <label for="sSwing" style="margin-top:6px">スウィング感 <span id="sSwingV" class="status"></span></label>
+          <input type="range" id="sSwing" min="55" max="72" value="64">
+        </div>
+        <div class="opt">
+          <span class="lbl">音量</span>
+          <div class="vol">
+            <label for="svBass">ベース</label><input type="range" id="svBass" min="0" max="100" value="75">
+            <label for="svPiano">ピアノ</label><input type="range" id="svPiano" min="0" max="100" value="65">
+            <label for="svDrums">お手本ドラム</label><input type="range" id="svDrums" min="0" max="100" value="60">
+            <label for="svClick">クリック</label><input type="range" id="svClick" min="0" max="100" value="60">
+          </div>
+        </div>
+      </div>
+      </details>
+      <div class="kbd"><kbd>Space</kbd> 再生/停止　<kbd>←</kbd><kbd>→</kbd> ±1 BPM　<kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> ±5</div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2 class="sec-h" style="font-size:1.05rem">マイ・コード進行</h2>
+      <p class="lead" style="font-size:.82rem">好きな曲のコード進行を入力すると、その曲でセッションできます。小節は「|」か改行で区切り、1小節に1・2・4個のコードを書きます。「%」は前の小節の繰り返し。Cm7・C-7・Cø・C°7・CΔ7・C7alt・C7(b9)・C/E などの書き方が使えます。</p>
+      <div class="eform" style="margin-top:12px">
+        <label style="grid-column:span 3">曲名<input type="text" id="cfName" placeholder="例: My Tune"></label>
+        <label>テンポ<input type="number" id="cfBpm" min="60" max="320" value="160"></label>
+        <label class="full">コード進行<textarea id="cfText" spellcheck="false" style="font-family:var(--f-mono);min-height:90px;color:var(--ink);font-weight:500;letter-spacing:0" placeholder="Dm7 G7 | Cmaj7 | % | Bm7b5 E7 | Am7"></textarea></label>
+        <div class="full emsg" id="cfMsg"></div>
+        <div class="full" style="display:grid;gap:6px;padding:12px;border:1px dashed var(--line);border-radius:10px">
+          <div class="row"><label class="btn sm pri" for="cfFile" style="letter-spacing:0">楽譜ファイルを読み込む<input type="file" id="cfFile" accept=".musicxml,.xml,.mxl,.mid,.midi" hidden></label><span class="status" id="cfMelInfo">メロディ: なし</span><button class="btn sm ghost" id="cfMelDel">メロディを外す</button></div>
+          <div class="emsg" id="cfImpMsg" style="font-family:var(--f-body)"></div>
+          <div class="row" id="cfMidi" hidden><label style="display:flex;gap:6px;align-items:center;letter-spacing:0">トラック<select id="cfTrack" style="width:auto"></select></label><label style="display:flex;gap:6px;align-items:center;letter-spacing:0">開始位置（拍）<input type="number" id="cfOffset" step="0.5" value="0" style="width:6em"></label></div>
+          <div class="row" id="ocrRow" hidden><label class="btn sm" for="ocrFile" style="letter-spacing:0">紙の譜面を撮影して読み取る<input type="file" id="ocrFile" accept="image/*" multiple hidden></label><label class="chk" for="ocrMel" style="letter-spacing:0;font-size:.8rem;color:var(--ink);font-weight:500"><input type="checkbox" id="ocrMel" checked>メロディも読み取る</label><button class="btn sm ghost" id="ocrStop" hidden>中止</button><span class="status" id="ocrMsg"></span></div>
+          <div class="busyline" id="ocrBusy" hidden><i></i></div>
+          <div id="melPrev" hidden style="display:grid;gap:6px"><canvas id="melRoll" style="width:100%;height:90px;background:var(--bg);border:1px solid var(--line);border-radius:8px" aria-label="メロディのピアノロール"></canvas><div class="row"><button class="btn sm" id="melPlay">メロディを試聴</button><span class="status">横が時間、縦が音の高さ。縦線は小節線です。</span></div>
+          <details id="melEdit" hidden><summary style="cursor:pointer;font-size:.82rem;font-weight:700">メロディを小節ごとに直す</summary>
+            <p class="lead" style="font-size:.74rem;margin:6px 0">1行が1小節（0: は弱起）。音は「音名オクターブ:長さ」で、C4 が真ん中のド。長さは w=全 h=2分 q=4分 8=8分 16=16分、付点は「.」、3連は「t」、タイは末尾に「~」、休符は r。重音は「+」でつなぐ。例: <code>C5+Bb4:h. Bb4:16 C5:16 r:8</code></p>
+            <textarea id="melText" spellcheck="false" style="font-family:var(--f-mono);font-size:.8rem;min-height:160px"></textarea>
+            <div class="emsg" id="melEditMsg"></div>
+          </details></div>
+          <p class="lead" style="font-size:.76rem;margin:0">MusicXML（.mxl / .musicxml）のリードシートなら、メロディとコード進行をまとめて取り込めます。MuseScore などの楽譜ソフト・楽譜サイトから書き出したファイルが使えます。MIDI（.mid）はメロディだけを取り込みます。</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cfSave">新しい曲として保存</button><button class="btn" id="cfCopy">選択中の曲をコピーして編集</button><button class="btn ghost" id="cfDel" hidden>この曲を削除</button></div>
+    </section>
+  </section>
+
+  <!-- ============ Stats ============ -->
+  <section id="view-stats" hidden>
+    <div class="tiles">
+      <div class="tile"><b id="stToday">0分</b><span>今日</span></div>
+      <div class="tile"><b id="stWeek">0分</b><span>直近7日</span></div>
+      <div class="tile"><b id="stAll">0分</b><span>累計</span></div>
+      <div class="tile"><b id="stStreak">0日</b><span>連続日数（1日1分以上）</span></div>
+    </div>
+    <section class="card chart" style="margin-top:16px">
+      <h2 class="sec-h" style="font-size:1.05rem">直近14日の練習時間</h2>
+      <div id="stChart" style="margin-top:8px"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2 class="sec-h" style="font-size:1.05rem">練習ごとの記録</h2>
+      <p class="lead" style="font-size:.82rem">「◯ 最高」はきれいに叩けたと評価したテンポの最高値。グラフはその日ごとの推移です。</p>
+      <div class="tablewrap" style="margin-top:8px"><table class="st"><thead><tr><th>練習</th><th class="num">◯ 最高</th><th class="num">到達</th><th class="num">累計</th><th class="num">最終</th><th>◯ の推移</th></tr></thead><tbody id="stTable"></tbody></table></div>
+    </section>
+    <div class="mgrid" style="margin-top:16px">
+      <section class="card">
+        <h2 class="sec-h" style="font-size:1.05rem">自分の音源を使う</h2>
+        <p class="lead" style="font-size:.82rem">ドラムの1打ぶんの音声ファイル（WAV / MP3など）を楽器ごとに読み込めます。強弱は音量で付きます。読み込んだ音はこのブラウザに保存されます。</p>
+        <p class="lead" style="font-size:.78rem">内蔵の音は Versilian Studios の VCSL と VSCO 2 Community Edition（どちらも CC0）の録音を使っています。</p>
+        <div class="samples" id="samples"></div>
+      </section>
+      <section class="card bk">
+        <h2 class="sec-h" style="font-size:1.05rem">バックアップ</h2>
+        <p class="lead" style="font-size:.82rem">記録はこのブラウザだけに保存されています。別の端末に移すときは、コピーしたテキストを貼り付けて復元してください。</p>
+        <textarea id="bkText" aria-label="記録のテキスト" placeholder="ここに記録のテキストが入ります"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="bkCopy">記録をコピー</button><button class="btn sm" id="bkRestore">貼り付けた記録で復元</button></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ Editor ============ -->
+  <section id="view-editor" hidden>
+    <div class="egrid">
+      <aside class="card">
+        <h2 class="sec-h" style="font-size:1.05rem">マイパターン</h2>
+        <ul class="elist" id="edList"></ul>
+        <button class="btn sm" id="edNew" style="margin-top:10px">＋ 新しいパターン</button>
+      </aside>
+      <section class="card">
+        <div class="eform">
+          <label class="full">名前<input type="text" id="edName"></label>
+          <label>拍子<select id="edMeter"><option value="4">4/4</option><option value="3">3/4</option><option value="2">6/8（2拍）</option><option value="5">5/4</option></select></label>
+          <label>目安BPM<input type="number" id="edBpm" min="30" max="320" value="90"></label>
+          <label class="chk" style="grid-column:span 2;align-self:end;letter-spacing:0;color:var(--ink);font-weight:500;font-size:.86rem;display:flex"><input type="checkbox" id="edSwing">ライド＋ハイハットの伴奏を自動で鳴らす</label>
+          <label class="full">パターン（「|」で拍を区切り、拍の中はスペース区切り。1拍の音の数がそのまま細分になります）
+            <textarea id="edPat" spellcheck="false"></textarea>
+          </label>
+          <div class="full pal" id="edPal" aria-label="記号を挿入">
+            <button data-t="R ">R</button><button data-t="L ">L</button><button data-t="K ">K</button><button data-t="H ">H</button><button data-t="- ">休符 -</button><button data-t=">">&gt; アクセント</button><button data-t="(L) ">(L) ゴースト</button><button data-t="fR ">fR フラム</button><button data-t="dR ">dR ドラッグ</button><button data-t="zR ">zR バズ</button><button data-t="+K">+K 同時</button><button data-t="@t">@t T1</button><button data-t="@m">@m T2</button><button data-t="@F">@F FT</button><button data-t="@r">@r Rd</button><button data-t="@h">@h HH</button><button data-t="@c">@c Cr</button><button data-t=" | ">| 拍</button>
+          </div>
+          <div class="full emsg" id="edMsg"></div>
+          <label class="full">メモ（練習画面に表示）<input type="text" id="edTip"></label>
+        </div>
+        <div class="stand" id="edStand"></div>
+        <div class="row" style="margin-top:12px"><button class="btn pri" id="edTry">保存して練習する</button><button class="btn" id="edSave">保存</button></div>
+        <dl class="syntax" style="margin-top:16px">
+          <dt>R L</dt><dd>右手・左手（スネア）</dd>
+          <dt>K H</dt><dd>キック・ハイハット(足)</dd>
+          <dt>-</dt><dd>休符</dd>
+          <dt>&gt;R (R)</dt><dd>アクセント・ゴースト</dd>
+          <dt>fR dR zR</dt><dd>フラム・ドラッグ・バズ</dd>
+          <dt>R@t</dt><dd>楽器の指定: t ハイタム, m ミッドタム, F フロア, r ライド, b ベル, h ハイハット, c クラッシュ, x クロススティック</dd>
+          <dt>R@h+K</dt><dd>「+」で同時に鳴らす</dd>
+        </dl>
+      </section>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="loadpill" id="loadPill" role="status" hidden><span id="loadTxt">音源を読み込み中</span><span class="lbar"><i id="loadBar"></i></span></div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/app.js"></script>
+<script src="js/import.js"></script>
+<script src="js/session.js"></script>
+
+</body>
+</html>
