@@ -428,6 +428,98 @@ button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlig
 .vchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .vrow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:700px){ .tabs button{font-size:.68rem} }
+
+/* ---- v5: iOS-style polish ---- */
+.rwrap{position:relative;min-width:0;max-width:100%}
+.rneedle{bottom:auto;top:0}
+.ltitle,.cbar{display:none}
+.standfx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--surface);padding:10px 16px;border-radius:14px;font-weight:700;font-size:.95rem;pointer-events:none;opacity:0;transition:opacity .25s;z-index:5;white-space:nowrap}
+.standfx.show{opacity:1;transition:none}
+.stand{touch-action:pan-y}
+.standhint{font-size:.7rem;color:var(--muted);text-align:center;margin-top:6px}
+/* iOS segmented control */
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--sunk);border:0}
+.seg button{border:0;border-radius:7px;background:transparent;padding:6px 14px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.viewbar{justify-content:space-between;align-items:center}
+/* grouped library list */
+.lsec{font-size:.7rem;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:14px 12px 6px;text-transform:uppercase}
+.lgroup{background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.lgroup .item{border-radius:0;border-bottom:1px solid var(--line)}
+.lgroup .item:last-child{border-bottom:0}
+.lib .list{background:var(--bg)}
+/* bottom sheet */
+.sheet{position:fixed;inset:0;z-index:75;pointer-events:none}
+.sheet-bd{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .25s}
+.sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:82vh;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet.open{pointer-events:auto}
+.sheet.open .sheet-bd{opacity:1}
+.sheet.open .sheet-panel{transform:none}
+.sheet-head{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 16px 10px;touch-action:none}
+.sheet-head b{font-size:1rem}
+.grab{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
+.sheet-body{overflow:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.sheet-body .opts{margin-top:0;padding-top:0;border-top:0}
+@media (prefers-reduced-motion:reduce){.sheet-panel,.sheet-bd,.standfx{transition:none}}
+@media (max-width:700px){
+  header.top{padding-top:2px}
+  .ltitle{display:block;font-family:var(--f-display);font-weight:900;font-size:1.9rem;margin:0;line-height:1.1}
+  .cbar{display:flex;position:fixed;left:0;right:0;top:0;z-index:45;justify-content:center;align-items:flex-end;height:calc(44px + env(safe-area-inset-top,0px));padding:0 16px 10px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:.95rem;transform:translateY(-100%);transition:transform .2s}
+  body.scrolled .cbar{transform:none}
+  body.scrolled .menubar{top:calc(50px + env(safe-area-inset-top,0px))}
+  #pOpts{display:none}
+  .lib{display:grid!important;visibility:hidden;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+  .lib.open{visibility:visible;transform:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .lib .tabs{border-bottom:0;padding:8px 12px 0;gap:2px}
+  .lib .tabs button{border:0;border-radius:7px;background:var(--sunk);padding:8px 2px;border-bottom:0}
+  .lib .tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface)}
+  .lib .list{padding:0 12px 24px}
+  .item{background:var(--surface)}
+}
+@media (min-width:701px){ #setBtn{visibility:hidden} .standhint{display:none} }
+@media (max-width:700px){
+  .exhead{gap:4px}
+  .exhead h2{font-size:1.2rem}
+  .exhead .en{font-size:.7rem}
+  .exstats{gap:14px}.exstats .stat b{font-size:.95rem}.exstats .stat span{font-size:.62rem}
+  #exSpark{display:none}
+  .tip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;font-size:.82rem;margin-top:6px}
+  .tip.open{display:block}
+  .varbar{margin-top:10px;padding:10px;gap:8px}
+  .vrow .btn{min-width:40px;min-height:40px}
+  .vinfo b{font-size:1.15rem}
+}
+/* landscape music-stand mode (phones, practice view) */
+@media (orientation:landscape) and (max-height:520px){
+  body.route-practice{padding-block:6px 76px}
+  body.route-practice header.top,body.route-practice .ltitle,body.route-practice .cbar,body.route-practice .nav,
+  body.route-practice .pickbtn,body.route-practice .exhead,body.route-practice .tip,body.route-practice .legend,
+  body.route-practice .exactions,body.route-practice .vchips,body.route-practice .vrow2,body.route-practice #pOpts,
+  body.route-practice .kbd,body.route-practice .standhint{display:none!important}
+  body.route-practice .varbar{margin-top:6px;padding:4px 8px}
+  body.route-practice .vrow .btn{min-width:36px;min-height:36px}
+  body.route-practice .vinfo b{font-size:1rem}
+  body.route-practice .card{padding:8px 10px}
+  body.route-practice .viewbar{margin-top:0}
+  body.route-practice .transport{bottom:0!important;grid-template-columns:auto auto minmax(0,1fr) auto!important;grid-template-rows:auto!important;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))!important}
+  body.route-practice .transport .play{grid-row:1!important;width:52px;height:52px}
+  body.route-practice .transport .tempo{grid-column:2/4!important;grid-row:1!important;display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+  body.route-practice .transport .playrow>div{grid-column:4!important;grid-row:1!important}
+  body.route-practice .rate{bottom:76px;position:fixed;left:10px;right:10px;z-index:36;margin:0;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+  body.route-practice .lib{display:none!important}
+  body.route-practice .layout{display:block}
+  body.route-practice #pmain>section.card:last-of-type{padding:0;border:0;background:none;min-height:0}
+  body.route-practice .transport{position:fixed;left:0;right:0;z-index:35;margin:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(14px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:grid;gap:4px 12px;align-items:center}
+  body.route-practice .transport .playrow{display:contents}
+  body.route-practice .transport .playrow>div{display:flex!important;align-items:center;gap:8px}
+  body.route-practice .dots i{width:10px;height:10px}
+  body.route-practice .bpmrow{flex-wrap:nowrap;gap:4px}
+  body.route-practice .bpmrow .btn{min-height:34px;padding:4px 8px}
+  body.route-practice .bpm{font-size:1.6rem}
+  body.route-practice #m5,body.route-practice #p5,body.route-practice #tap{display:none}
+  body.route-practice .ruler,body.route-practice .rneedle{height:36px}
+  body.route-practice .status{font-size:.72rem;white-space:nowrap}
+}
 </style>
 
 <div class="wrap">
@@ -442,6 +534,8 @@ button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlig
       <div class="stat"><b id="sSession">0:00</b><span>このセッション</span></div>
     </div>
   </header>
+  <h2 class="ltitle" id="lTitle">練習</h2>
+  <div class="cbar" id="cbar" aria-hidden="true"><b id="cbarTitle">練習</b></div>
 
   <nav class="nav" id="nav" aria-label="画面">
     <a href="#practice" data-route="practice"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>練習</span></a>
@@ -502,8 +596,9 @@ button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlig
           <div class="vrow2"><button class="btn sm" id="vRand">ランダム</button>
             <label class="chk" for="vAuto" style="font-size:.8rem">自動で次のパターンへ <select id="vAuto" style="width:auto;padding:3px 6px"><option value="0">しない</option><option value="1">毎周</option><option value="2">2周ごと</option><option value="4" selected>4周ごと</option><option value="8">8周ごと</option></select></label></div>
         </div>
-        <div class="viewbar"><span class="seg" id="viewSeg" aria-label="表示"><button data-v="staff">楽譜</button><button data-v="grid">手順表</button></span></div>
+        <div class="viewbar"><button class="btn sm" id="setBtn" aria-haspopup="dialog">設定</button><span class="seg" id="viewSeg" aria-label="表示"><button data-v="staff">楽譜</button><button data-v="grid">手順表</button></span></div>
         <div class="stand" id="stand"></div>
+        <p class="standhint">楽譜をタップで再生・停止 ／ 左右にスワイプでパターン・練習を切り替え</p>
         <div class="exactions">
           <label class="chk" for="mirror"><input type="checkbox" id="mirror">左右反転（左手リード）</label>
           <button class="btn sm" id="addToMenu">＋ 今日のメニューに追加</button>
@@ -534,10 +629,12 @@ button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlig
               <button class="btn" id="p5" aria-label="5上げる">+5</button>
               <button class="btn" id="tap">TAP</button>
             </div>
+            <div class="rwrap">
             <div class="ruler" id="ruler" role="slider" aria-label="テンポ" aria-valuemin="30" aria-valuemax="320" aria-valuenow="80" tabindex="0">
               <div class="rtrack" id="rtrack"><svg id="rsvg" aria-hidden="true"></svg><i class="rmark clean" id="rmClean" hidden></i><i class="rmark target" id="rmTarget" hidden></i></div>
             </div>
             <div class="rneedle" aria-hidden="true"></div>
+            </div>
             <input type="range" id="bpm" min="30" max="320" value="80" aria-hidden="true" tabindex="-1" hidden>
           </div>
         </div>
@@ -806,6 +903,13 @@ button,.btn,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlig
   </section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="sheet" id="setSheet" aria-hidden="true">
+  <div class="sheet-bd" id="setSheetBd"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="練習の設定">
+    <div class="sheet-head" id="setSheetHead"><i class="grab"></i><b>練習の設定</b><button class="btn sm pri" id="setSheetDone">完了</button></div>
+    <div class="sheet-body" id="setSheetBody"></div>
+  </div>
+</div>
 <div class="loadpill" id="loadPill" role="status" hidden><span id="loadTxt">音源を読み込み中</span><span class="lbar"><i id="loadBar"></i></span></div>
 
 <script src="js/data.js"></script>

@@ -45,7 +45,8 @@ async function render(container, ex, beats, mirror){
   const bars=[]; for(let b=0;b<beats.length;b+=meter) bars.push(beats.slice(b,b+meter));
   const sw = h => mirror ? (h==='R'?'L':h==='L'?'R':h) : h;
   const weight = n => ({q:30,'8':24,'16':19}[n.getDuration()]||26) + (n.getModifiers?.().some(m=>m.getCategory?.()==='GraceNoteGroup')?14:0) + (n.getModifiers?.().some(m=>m.getCategory?.()==='Parenthesis')?4:0);
-  const cw = Math.max(260, container.clientWidth-8);
+  const SC = matchMedia('(orientation:landscape) and (max-height:520px)').matches ? 1.35 : 1;
+  const cw = Math.max(260, container.clientWidth-8)/SC;
   // build notes per bar
   let nid=0;
   const built = bars.map(bar=>{
@@ -107,8 +108,8 @@ async function render(container, ex, beats, mirror){
   const hasTup=built.some(b=>b.beats.some(x=>x.tuplets.length)), rowH=hasTup?142:122, topPad=hasTup?18:0, height=rows.length*rowH+topPad+10;
   const div=document.createElement('div'); div.className='staffsvg'; container.appendChild(div);
   const fullW=cw;
-  const renderer=new VF.Renderer(div, VF.Renderer.Backends.SVG); renderer.resize(fullW, height);
-  const ctx=renderer.getContext();
+  const renderer=new VF.Renderer(div, VF.Renderer.Backends.SVG); renderer.resize(Math.round(fullW*SC), Math.round(height*SC));
+  const ctx=renderer.getContext(); if(SC!==1) ctx.scale(SC,SC);
   const ink=cssColor('--ink'); ctx.setFillStyle(ink); ctx.setStrokeStyle(ink);
   rows.forEach((r,ri)=>{
     const tot=r.reduce((s,x)=>s+x.w,0), scale=tot>cw ? cw/tot : (ri<rows.length-1||tot>cw*.75) ? cw/tot : 1;

@@ -307,10 +307,10 @@ function loadEx(id){
   setBpm(r.bpm || ex.bpm);
   $('click').value = ex.cat==='jazz' ? '24' : 'all';
   $('exCat').textContent = W.CATS[ex.cat]||'';
-  $('exName').textContent = ex.name; $('pickName').textContent = ex.name;
+  $('exName').textContent = ex.name; $('pickName').textContent = ex.name; updateCbar();
   const meterTxt = ex.meter===3?' · 3/4':ex.meter===2?' · 6/8':ex.meter===5?' · 5/4':'';
   $('exEn').textContent = (ex.en||'') + ' · ' + '★'.repeat(ex.lv||1) + '☆'.repeat(3-(ex.lv||1)) + meterTxt + ' · 目安 ' + ex.bpm + ' BPM〜';
-  $('exTip').textContent = ex.tip||'';
+  $('exTip').textContent = ex.tip||''; $('exTip').classList.remove('open');
   renderDots(ex.meter||4);
   renderStand(); renderExStats(); renderVariantBar();
   DB.settings.last = ex.id; save();
@@ -340,14 +340,28 @@ function renderTabs(){ document.querySelectorAll('#tabs button').forEach(b=>b.se
 function renderList(){
   const q = $('q').value.trim().toLowerCase();
   const list = $('list'); list.innerHTML='';
-  allEx().filter(e => q ? (e.name+(e.en||'')).toLowerCase().includes(q) : e.cat===curCat).forEach(e=>{
+  const items = allEx().filter(e => q ? (e.name+(e.en||'')).toLowerCase().includes(q) : e.cat===curCat);
+  const mk = e => {
     const cb = cleanBest(e.id);
     const b=document.createElement('button'); b.className='item'; b.setAttribute('aria-current', !!(cur&&cur.id===e.id));
-    b.innerHTML=`<span class="nm">${esc(e.name)}</span><span class="lv">${[1,2,3].map(i=>`<i class="${i<=(e.lv||1)?'on':''}"></i>`).join('')}</span><span class="en">${esc(e.en||'')}</span><span class="best">${cb?cb+' ◯':''}</span>`;
+    const sub = q ? (W.CATS[e.cat]||'').split(' · ')[1]+(e.grp?' · '+e.grp:'') : (e.en||'');
+    b.innerHTML=`<span class="nm">${esc(e.name)}</span><span class="lv">${[1,2,3].map(i=>`<i class="${i<=(e.lv||1)?'on':''}"></i>`).join('')}</span><span class="en">${esc(sub)}</span><span class="best">${cb?cb+' ◯':''}</span>`;
     b.onclick=()=>{ loadEx(e.id); if(isPhone()){ closeLib(); window.scrollTo({top:0}); } else if(innerWidth<=860) $('pmain').scrollIntoView({behavior:'smooth'}); };
-    list.appendChild(b);
-  });
-  if(!list.children.length) list.innerHTML = curCat==='my' && !q
+    return b;
+  };
+  const sections=[];
+  if(q) sections.push([q?`検索結果 ${items.length}件`:'', items]);
+  else {
+    const order=(W.GROUP_ORDER[curCat]||[]);
+    for(const g of order) sections.push([g, items.filter(e=>e.grp===g)]);
+    const rest=items.filter(e=>!order.includes(e.grp)); if(rest.length) sections.push(['', rest]);
+  }
+  for(const [title, arr] of sections){
+    if(!arr.length) continue;
+    if(title){ const h=document.createElement('div'); h.className='lsec'; h.textContent=title; list.appendChild(h); }
+    const g=document.createElement('div'); g.className='lgroup'; arr.forEach(e=>g.appendChild(mk(e))); list.appendChild(g);
+  }
+  if(!items.length) list.innerHTML = curCat==='my' && !q
     ? '<p class="empty" style="padding:10px">まだありません。「エディタ」タブで自分のパターンを作れます。</p>'
     : '<p class="empty" style="padding:10px">該当する練習はありません。</p>';
 }
@@ -680,6 +694,9 @@ function route(r){
   if(!ROUTES.includes(r)) r='practice';
   route_=r;
   ROUTES.forEach(x=>{ $('view-'+x).hidden = x!==r; });
+  const TITLES={practice:'練習',menu:'今日のメニュー',session:'ジャズセッション',stats:'記録・設定',editor:'エディタ'};
+  $('lTitle').textContent=TITLES[r]; updateCbar();
+  ROUTES.forEach(x=>document.body.classList.toggle('route-'+x, x===r));
   document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current', a.dataset.route===r ? 'page' : 'false'));
   if(location.hash.slice(1)!==r){ try{ history.replaceState(null,'','#'+r); }catch(e){} }
   if(r==='practice') requestAnimationFrame(()=>{ syncRuler(); placeMarks(); });
@@ -751,4 +768,55 @@ function showLoad(d){
 }
 window.addEventListener('ws-load',e=>showLoad(e.detail));
 showLoad(A.PROG);
+
+/* ================= v5: phone interactions ================= */
+function updateCbar(){ const el=document.getElementById('cbarTitle'); if(!el) return; el.textContent = route_==='practice' && cur ? cur.name : (document.getElementById('lTitle')?.textContent||''); }
+// compact title bar after the large title scrolls away
+try{ new IntersectionObserver(es=>{ document.body.classList.toggle('scrolled', !es[0].isIntersecting); },{rootMargin:'-10px 0px 0px 0px'}).observe($('lTitle')); }catch(e){}
+// stand: tap = play/stop, horizontal swipe = next/previous pattern or exercise
+let fxT=0;
+function standFx(text){
+  let fx=$('stand').querySelector('.standfx'); if(!fx){ fx=document.createElement('div'); fx.className='standfx'; $('stand').appendChild(fx); }
+  fx.textContent=text; fx.classList.add('show'); clearTimeout(fxT); fxT=setTimeout(()=>fx.classList.remove('show'),650);
+}
+function swipeStand(dir){
+  if(cur?.variants){
+    const n=cur.variants.length, k=(((P.pendingVar??vIdxOf(cur))+dir)%n+n)%n; chooseVariant(k);
+    standFx(`${dir>0?'次':'前'}のパターン ${k+1}/${n}${P.playing?'（次の周から）':''}`); return;
+  }
+  const list=allEx().filter(e=>e.cat===cur.cat); const i=list.findIndex(e=>e.id===cur.id); const next=list[(i+dir+list.length)%list.length];
+  const was=P.playing; loadEx(next.id); if(was) start(); standFx(next.name);
+}
+(()=>{ const st=$('stand'); let sx=0,sy=0,t0=0,on=false;
+  st.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&e.button!==0) return; on=true; sx=e.clientX; sy=e.clientY; t0=performance.now(); });
+  st.addEventListener('pointercancel',()=>{ on=false; });
+  st.addEventListener('pointerup',e=>{ if(!on) return; on=false;
+    const dx=e.clientX-sx, dy=e.clientY-sy, dt=performance.now()-t0;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5 && dt<900){ swipeStand(dx<0?1:-1); return; }
+    if(Math.abs(dx)<10 && Math.abs(dy)<10 && dt<450){ if(P.playing){ stop(); standFx('停止'); } else { start(); standFx('再生'); } }
+  });
+})();
+// settings as a bottom sheet on phones
+function openSettings(){
+  if(!isPhone()){ $('pOpts').open=true; $('pOpts').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const body=$('setSheetBody'), opts=$('pOpts').querySelector('.opts'); if(opts) body.appendChild(opts);
+  $('setSheet').classList.add('open'); $('setSheet').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+}
+function closeSettings(){
+  const sh=$('setSheet'); sh.classList.remove('open'); sh.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+  sh.querySelector('.sheet-panel').style.transform='';
+  setTimeout(()=>{ const opts=$('setSheetBody').querySelector('.opts'); if(opts && !sh.classList.contains('open')) $('pOpts').appendChild(opts); },320);
+}
+$('setBtn').onclick=openSettings; $('setSheetDone').onclick=closeSettings; $('setSheetBd').onclick=closeSettings;
+(()=>{ const head=$('setSheetHead'), panel=$('setSheet').querySelector('.sheet-panel'); let y0=null;
+  head.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; y0=e.clientY; panel.style.transition='none'; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove',e=>{ if(y0==null) return; const dy=Math.max(0,e.clientY-y0); panel.style.transform=`translateY(${dy}px)`; });
+  const end=e=>{ if(y0==null) return; const dy=e.clientY-y0; y0=null; panel.style.transition=''; if(dy>80) closeSettings(); else panel.style.transform=''; };
+  head.addEventListener('pointerup',end); head.addEventListener('pointercancel',end);
+})();
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('setSheet').classList.contains('open')) closeSettings(); });
+// keep the screen awake while playing (re-acquire after returning to the app)
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && P.playing){ try{ navigator.wakeLock?.request('screen').then(l=>P.wake=l).catch(()=>{}); }catch(e){} } });
+$('exTip').addEventListener('click',()=>$('exTip').classList.toggle('open'));
+updateCbar();
 })();

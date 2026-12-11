@@ -140,7 +140,7 @@ drill({id:'drad',name:'ダブルストロークのアクセント',en:'Accented 
   variants:accSets(4).map(m=>({label:maskLabel(m,4),p:toBeats(fill(['R','R','L','L'].map((h,i)=>((m>>i)&1?'>':'')+h),16),4)}))});
 // 6) accent groupings across the beat
 const grouping=(g,sub)=>{ let n=sub*4; while(n%g) n+=sub*4; return toBeats(alt(n).map((h,i)=>(i%g===0?'>':'')+h),sub); };
-drill({id:'drg',name:'アクセントのグルーピング',en:'Accent Groupings',bpm:80,lv:3,tip:'アクセントを一定の数ごとに置くと、拍とずれて回っていく。拍頭を見失わないようにクリックを聴き続ける。',
+drill({id:'drgp',name:'アクセントのグルーピング',en:'Accent Groupings',bpm:80,lv:3,tip:'アクセントを一定の数ごとに置くと、拍とずれて回っていく。拍頭を見失わないようにクリックを聴き続ける。',
   variants:[[3,4,'16分 3つ割り'],[5,4,'16分 5つ割り'],[7,4,'16分 7つ割り'],[2,3,'3連 2つ割り'],[4,3,'3連 4つ割り'],[5,3,'3連 5つ割り'],[4,6,'6連 4つ割り']].map(([g,sub,l])=>({label:l,p:grouping(g,sub)}))});
 // 7) flam placement on 16th singles
 const flamAt=set=>toBeats(fill(alt(4).map((h,i)=>set.includes(i)?'f'+h:h),16),4);
@@ -180,6 +180,16 @@ drill({id:'dr7',name:'7連スティッキング',en:'Septuplet Stickings',bpm:52
   tip:'1拍に7つ。かなり細かいので、テンポを落として拍頭のアクセントだけを頼りに均等に並べる。ソロで使うと独特の「なめらかに崩れた」感じが出る。',
   variants:oddSticking(7)});
 EX.push(...D);
+
+/* ---------- Sections for the library list ---------- */
+const GROUPS = {
+  rud:[['ロール','ssr ss4 ss7 mbr r3 dsr r5 r6 r7 r9 r10 r11 r13 r15 r17'],['ディドル','pd1 pd2 pd3 pdd'],['フラム','flm fla flt flc flp sfm fpd pff sat ift fdr'],['ドラッグ','drg sdt ddt l25 sdd dp1 dp2 rat rat2 rat3']],
+  basic:[['ストローク','b8 b16 b3 b6 bch bR bL bmo'],['アクセント・強弱','bacc b34 bgh bcr b5g b3g'],['手順','bperm'],['手足・グルーヴ','b8b b16b bhf bkk b4w blin bgg b68 b34w']],
+  drill:[['スティッキング','dr4 dr8 dr3 dr6 dr5 dr7'],['アクセント・強弱','dra16 dra3 drad drgp drdy16 drdy3'],['装飾音・ロール','drf drr'],['手足','drl']],
+  jazz:[['ライド・グルーヴ','jr jrf jw j2f jbl jup jbos j68'],['コンピング','jc1 jc2 jc3 jcp'],['ソロ','js1 js2 js3 js4 js5 js6 js7 js8 js9 jds']],
+};
+for(const [cat,list] of Object.entries(GROUPS)) for(const [g,ids] of list) for(const id of ids.split(' ')){ const e=EX.find(x=>x.id===id); if(e) e.grp=g; }
+W.GROUP_ORDER = Object.fromEntries(Object.entries(GROUPS).map(([c,l])=>[c,l.map(x=>x[0])]));
 W.EX = EX;
 W.CATS = {rud:'Rudiment · ルーディメンツ', basic:'Fundamentals · 基礎練', drill:'Drill · ドリル', jazz:'Jazz · ジャズ', my:'My Pattern · マイパターン'};
 
